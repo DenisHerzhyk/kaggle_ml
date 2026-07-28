@@ -1,5 +1,7 @@
 import pandas as pd
 from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
 
 df = pd.read_csv("f1_podiums_1950_2026.csv")
 
@@ -91,4 +93,15 @@ for season, season_df in df.groupby("Season"):
     for name, stats in first_half_stats.items():
         all_rows.append({"season": season, "driver_name": name, "wins": stats["wins"], "second": stats["second"], "third": stats["third"], "is_champion": 1 if champion_season[season]["name"] == name else 0})
 
-print(champion_season[1950])
+df_final = pd.DataFrame(all_rows)
+x = df_final[["wins", "second", "third"]]
+y = df_final["is_champion"]
+
+model = LogisticRegression()
+X_train, X_test, Y_train, Y_test = train_test_split(x,y, test_size= 0.2, random_state=42)
+model.fit(X_train,Y_train)
+prediction = model.predict(X_test)
+
+print(prediction)
+print(Y_test.values)
+print(accuracy_score(Y_test, prediction))
